@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101113"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="LiftLog"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>LiftLog</title>
+<style>
+:root{--bg:#101113;--panel:#1b1c20;--panel2:#24262b;--muted:#92949b;--line:#303238;--white:#f5f5f6;--yellow:#f5a400;--purple:#bd59ff;--green:#37c98b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:92px}
+header{position:sticky;top:0;background:#141518f2;backdrop-filter:blur(14px);z-index:5;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:850;letter-spacing:-.7px}.brand span{color:var(--yellow)}.date{font-size:12px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;background:#191a1ef5;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 10px}nav button b{font-size:20px}nav button.active{color:var(--yellow)}
+main{max-width:680px;margin:auto;padding:18px 15px}.view{display:none}.view.active{display:block}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.8px}h2{font-size:18px;margin:22px 0 12px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat strong{font-size:25px;display:block;margin:4px 0}.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--yellow);color:#171717;font-weight:800;font-size:14px}.btn.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}.btn.full{width:100%;margin-top:12px}.select,.field{background:#101114;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;min-width:0;width:100%}
+.exercise{padding:14px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.tag{font-size:11px;font-weight:800;color:var(--yellow);letter-spacing:.5px}.tag.purple{color:var(--purple)}.sets-head,.setrow{display:grid;grid-template-columns:30px 1fr 1fr 44px;gap:7px;align-items:center;text-align:center}.sets-head{font-size:11px;color:var(--muted);margin:12px 0 7px}.setrow{margin:7px 0}.setrow input{width:100%;min-width:0;background:#101114;border:1px solid var(--line);border-radius:9px;padding:10px 3px;color:white;text-align:center;font-size:14px}.done{width:29px;height:29px;border-radius:50%;border:1px solid #777;background:transparent;color:white;font-size:16px}.done.checked{background:var(--green);border-color:var(--green);color:#071b12}.timer{background:#282014;border:1px solid #60430c;border-radius:15px;padding:15px;text-align:center;margin:14px 0}.timer strong{font-size:36px;font-variant-numeric:tabular-nums}.timer-controls{display:flex;gap:8px;justify-content:center;margin-top:10px}.timer-controls button{padding:8px 13px}.progress{height:8px;border-radius:9px;background:#34363b;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--yellow);width:0}.macro{margin:13px 0}.macro .row{font-size:13px}.macro .progress i{background:var(--green)}.pill{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:var(--panel2);color:white}.split{display:flex;gap:7px;overflow:auto}.split button{white-space:nowrap}.split button.active{background:var(--yellow);color:#111;border-color:var(--yellow)}.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history-item{padding:10px 0;border-bottom:1px solid var(--line)}.empty{color:var(--muted);text-align:center;padding:25px 10px}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">LIFT<span>LOG</span></div><div class="date" id="today"></div></div></header>
+<main>
+<section class="view active" id="home">
+<h1>Ready when you are.</h1><div class="muted">Your training and nutrition at a glance.</div>
+<div class="grid" style="margin-top:17px"><div class="stat"><div class="small">CALORIES</div><strong id="homeCal">0</strong><div class="small" id="homeCalTarget">of 2,200 kcal</div></div><div class="stat"><div class="small">PROTEIN</div><strong id="homeProtein">0g</strong><div class="small" id="homeProteinTarget">of 200g</div></div></div>
+<div class="card"><div class="row"><div><div class="tag">TODAY'S SESSION</div><h2 id="homeWorkout" style="margin:7px 0 3px">PUSH A</h2><div class="small" id="homeWorkoutDesc">Chest · Shoulders · Triceps</div></div><button class="btn" onclick="show('training')">Open workout</button></div></div>
+<div class="card"><div class="row"><h3>Daily nutrition</h3><button class="pill" onclick="show('nutrition')">Log intake →</button></div><div id="homeMacros"></div></div>
+<div class="card"><h3>Latest training activity</h3><div id="homeHistory" class="small">Your completed sets will appear here.</div></div>
+</section>
+<section class="view" id="training">
+<h1>Training</h1><div class="muted">Your complete three-session Push / Pull / Legs programme.</div>
+<div class="split" style="margin:17px 0" id="splitBtns"></div>
+<div class="row"><div><div class="tag" id="workoutType">PUSH A</div><h2 id="workoutTitle" style="margin:4px 0">Chest · Shoulders · Triceps</h2></div><button class="btn secondary" onclick="finishWorkout()">Finish</button></div>
+<div class="timer"><div class="small">REST TIMER</div><strong id="timerDisplay">01:30</strong><div class="small" id="timerHint">Suggested rest · Compound movement</div><div class="timer-controls"><button class="btn secondary" onclick="startTimer()">Start</button><button class="btn secondary" onclick="pauseTimer()">Pause</button><button class="btn secondary" onclick="resetTimer()">Reset</button></div></div>
+<div id="exerciseList"></div>
+<div class="notice">Tick a set when you achieve the prescribed reps. If you miss them, enter the reps you actually completed. Your entries are saved on this device.</div>
+</section>
+<section class="view" id="progress">
+<h1>Progress</h1><div class="muted">Your logged performance, exercise by exercise.</div>
+<div class="card"><label>Choose exercise</label><select id="progressExercise" class="select" onchange="renderProgress()"></select><div id="progressSummary" style="margin-top:15px"></div></div>
+<div class="card"><h3>Recent logged sets</h3><div id="progressHistory"></div></div>
+</section>
+<section class="view" id="nutrition">
+<h1>Nutrition</h1><div class="muted">Daily targets and actual intake.</div>
+<div class="card"><h3>Daily targets</h3><div class="two"><div><label>Calories (kcal)</label><input class="field" id="targetCalories" type="number" value="2200"></div><div><label>Protein (g)</label><input class="field" id="targetProtein" type="number" value="200"></div><div><label>Carbs (g)</label><input class="field" id="targetCarbs" type="number" value="180"></div><div><label>Fat (g)</label><input class="field" id="targetFat" type="number" value="65"></div></div><button class="btn full" onclick="saveTargets()">Save targets</button></div>
+<div class="card"><h3>Today's intake</h3><div class="two"><div><label>Calories (kcal)</label><input class="field" id="intakeCalories" type="number" placeholder="0"></div><div><label>Protein (g)</label><input class="field" id="intakeProtein" type="number" placeholder="0"></div><div><label>Carbs (g)</label><input class="field" id="intakeCarbs" type="number" placeholder="0"></div><div><label>Fat (g)</label><input class="field" id="intakeFat" type="number" placeholder="0"></div></div><button class="btn full" onclick="saveIntake()">Save today's intake</button><div id="macroBars"></div></div>
+</section>
+<section class="view" id="settings">
+<h1>Settings</h1><div class="muted">Personalise your training defaults.</div>
+<div class="card"><h3>Rest periods</h3><label>Compound movement (seconds)</label><input id="restCompound" class="field" type="number" value="120"><label>Isolation movement (seconds)</label><input id="restIsolation" class="field" type="number" value="75"><label>Superset / tri-set between rounds (seconds)</label><input id="restGroup" class="field" type="number" value="90"><button class="btn full" onclick="saveSettings()">Save rest settings</button></div>
+<div class="card"><h3>Data</h3><div class="small">Your workout and nutrition data is stored locally in this browser on this device. It is not synced to an account or cloud.</div><button class="btn secondary full" onclick="exportData()">Export my data (JSON)</button></div>
+</section>
+</main>
+<nav><button class="active" data-view="home" onclick="show('home')"><b>⌂</b>Home</button><button data-view="training" onclick="show('training')"><b>▣</b>Training</button><button data-view="progress" onclick="show('progress')"><b>↗</b>Progress</button><button data-view="nutrition" onclick="show('nutrition')"><b>◉</b>Nutrition</button><button data-view="settings" onclick="show('settings')"><b>⚙</b>Settings</button></nav>
+<script>
+const plans={
+'PUSH A':{desc:'Chest · Shoulders · Triceps',ex:[
+['Smith Incline Press',8,10,'compound','single','Light weight · controlled squeeze'],
+['Flat Machine Press',3,8,'compound','super',''],['Machine Fly',3,12,'isolation','super',''],
+['JM Press',3,8,'compound','tri',''],['Skull Crushers',3,12,'isolation','tri',''],['Tricep Pushdowns',3,15,'isolation','tri',''],
+['Seated Press',3,8,'compound','tri2',''],['Lateral Raise',3,15,'isolation','tri2','Finish with 3 partial reps']
+]},
+'PULL A':{desc:'Back · Rear delts · Biceps',ex:[
+['Overhand Row Machine',8,10,'compound','single','Light weight · controlled squeeze'],
+['Wide Grip Row',3,8,'compound','super',''],['Underhand Close Grip Pull',3,12,'compound','super',''],
+['Lat Pulldown',2,12,'compound','single','Controlled squeeze'],['Seated Curls',4,12,'isolation','single',''],
+['Preacher Curls',4,8,'isolation','single','Drop set on each working set'],['Hammer Curls',3,10,'isolation','single',''],
+['Rear Delt Fly',3,12,'isolation','super2',''],['Shrugs',3,12,'isolation','super2','']
+]},
+'LEGS A':{desc:'Quads · Hamstrings · Glutes · Calves · Abs',ex:[
+['Hack Squat',8,10,'compound','single','Light weight · controlled squeeze'],['Leg Curl',3,10,'isolation','single',''],
+['Leg Extensions',3,10,'isolation','single',''],['Hyper Extensions',3,10,'compound','single',''],
+['Calf Raises',4,[12,10,15,20],'isolation','single','Rep targets vary by set'],
+['Cable Crunches',3,10,'isolation','single',''],['Leg Lifts',3,10,'isolation','single','']
+]}
+}
+let db=JSON.parse(localStorage.getItem('liftlog_db')||'{"logs":[],"targets":{"calories":2200,"protein":200,"carbs":180,"fat":65},"intake":{},"settings":{"compound":120,"isolation":75,"group":90}}');
+let workout='PUSH A',timer=90,interval=null;
+const todayKey=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem('liftlog_db',JSON.stringify(db))}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='home')renderHome();if(id==='progress')setupProgress();if(id==='nutrition')renderNutrition();if(id==='training')renderWorkout()}
+function setWorkout(w){workout=w;renderWorkout()}
+function renderWorkout(){
+document.getElementById('splitBtns').innerHTML=Object.keys(plans).map(w=>`<button class="pill ${w===workout?'active':''}" onclick="setWorkout('${w}')">${w}</button>`).join('');
+document.getElementById('workoutType').textContent=workout;document.getElementById('workoutTitle').textContent=plans[workout].desc;
+document.getElementById('exerciseList').innerHTML=plans[workout].ex.map((e,i)=>{let group=e[4],tag=group==='tri'||group==='tri2'?'TRI-SET':group==='super'||group==='super2'?'SUPERSET':'WORKING SETS',cls=group==='single'?'':'purple',note=e[5]?`<div class="small" style="margin-top:4px">${e[5]}</div>`:'';return `<div class="exercise"><div class="row"><div><div class="tag ${cls}">${String.fromCharCode(65+i)} · ${tag}</div><h3>${e[0]}</h3><div class="small">${e[1]} sets · ${Array.isArray(e[2])?'12 / 10 / 15 / 20':e[2]+' target reps'} · ${e[3]}</div>${note}<div class="small" style="margin-top:6px;color:#f5a400">${overloadAdvice(e[0],e[1],e[2],e[3])}</div></div><button class="pill" onclick="chooseRest('${e[3]}','${group}')">Rest</button></div><div class="sets-head"><span>SET</span><span>WEIGHT (KG)</span><span>REPS</span><span>DONE</span></div>${Array.from({length:e[1]},(_,ss)=>{let target=Array.isArray(e[2])?e[2][ss]:e[2],prev=lastSet(e[0]);return `<div class="setrow"><span>${ss+1}</span><input id="w-${i}-${ss}" type="number" step="0.5" placeholder="kg" value="${prev?.weight??''}"><input id="r-${i}-${ss}" type="number" placeholder="${target}" value="${target}"><button class="done" id="d-${i}-${ss}" onclick="toggleDone(${i},${ss},${target})">✓</button></div>`}).join('')}</div>`}).join('');
+}
+function lastSet(name){return [...db.logs].reverse().find(x=>x.exercise===name)}
+function overloadAdvice(name, prescribedSets, prescribedReps, movementType){
+  const history=db.logs.filter(x=>x.exercise===name);
+  if(!history.length)return 'First session · log your working weights to establish a baseline.';
+  const latestDate=history[history.length-1].date;
+  const latestWorkout=history.filter(x=>x.date===latestDate).slice(-prescribedSets);
+  const complete=latestWorkout.length>=prescribedSets && latestWorkout.every(x=>x.completed && x.reps>=x.target);
+  const topWeight=Math.max(...latestWorkout.map(x=>x.weight||0));
+  if(complete){
+    const increment=movementType==='compound'?2.5:1.25;
+    return `Progression suggested: try ${Math.round((topWeight+increment)*100)/100}kg next time (previous top set ${topWeight}kg).`;
+  }
+  const achieved=latestWorkout.filter(x=>x.completed && x.reps>=x.target).length;
+  return `Keep the same weight next time · ${achieved}/${prescribedSets} sets achieved target reps.`;
+}
+function toggleDone(i,s,target){
+let b=document.getElementById(`d-${i}-${s}`),r=document.getElementById(`r-${i}-${s}`);
+b.classList.toggle('checked');
+if(b.classList.contains('checked')){
+  r.value=target;
+  let e=plans[workout].ex[i];
+  chooseRest(e[3],e[4]);
+  startTimer();
+  document.getElementById('timerHint').textContent='Rest started automatically · '+e[0];
+}else{
+  pauseTimer();
+}
+}
+function chooseRest(type,group){let sec=group==='single'?db.settings[type]:db.settings.group;timer=Number(sec);updateTimer();document.getElementById('timerHint').textContent=group==='single'?(type==='compound'?'Compound movement':'Isolation movement'):'Superset / tri-set round';}
+function updateTimer(){let m=Math.floor(timer/60),s=timer%60;document.getElementById('timerDisplay').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function startTimer(){if(interval)return;interval=setInterval(()=>{if(timer>0){timer--;updateTimer()}else{pauseTimer();if(navigator.vibrate)navigator.vibrate([250,100,250]);}},1000)}
+function pauseTimer(){clearInterval(interval);interval=null}function resetTimer(){pauseTimer();timer=90;updateTimer()}
+function finishWorkout(){let count=0;plans[workout].ex.forEach((e,i)=>{for(let s=0;s<e[1];s++){let target=Array.isArray(e[2])?e[2][s]:e[2],w=Number(document.getElementById(`w-${i}-${s}`).value),r=Number(document.getElementById(`r-${i}-${s}`).value),done=document.getElementById(`d-${i}-${s}`).classList.contains('checked');if(w>0&&r>0){db.logs.push({date:todayKey(),workout,exercise:e[0],set:s+1,weight:w,reps:r,target:target,completed:done,volume:w*r});count++}}});save();alert(`Workout saved. ${count} sets logged.`);show('progress')}
+function setupProgress(){let names=[...new Set(db.logs.map(x=>x.exercise))];let sel=document.getElementById('progressExercise');let old=sel.value;sel.innerHTML=names.length?names.map(n=>`<option>${n}</option>`).join(''):'<option value="">No exercises logged yet</option>';if(names.includes(old))sel.value=old;renderProgress()}
+function renderProgress(){let n=document.getElementById('progressExercise').value,items=db.logs.filter(x=>x.exercise===n),best=items.reduce((a,x)=>!a||x.weight>a.weight||x.weight===a.weight&&x.reps>a.reps?x:a,null);document.getElementById('progressSummary').innerHTML=best?`<div class="grid"><div class="stat"><div class="small">HEAVIEST LOGGED</div><strong>${best.weight}kg</strong></div><div class="stat"><div class="small">BEST REPS AT THAT WEIGHT</div><strong>${best.reps}</strong></div></div><p class="small">Total sets logged: ${items.length} · Total volume: ${items.reduce((a,x)=>a+x.volume,0).toLocaleString()} kg</p>`:'<div class="empty">Log a workout to start building your history.</div>';document.getElementById('progressHistory').innerHTML=items.slice(-15).reverse().map(x=>`<div class="history-item"><div class="row"><b>${x.weight}kg × ${x.reps}</b><span class="small">${x.date}</span></div><div class="small">${x.workout} · ${x.completed?'Target achieved':'Actual reps recorded'}</div></div>`).join('')||'<div class="empty">No logged sets yet.</div>'}
+function saveTargets(){['calories','protein','carbs','fat'].forEach(k=>db.targets[k]=Number(document.getElementById('target'+k[0].toUpperCase()+k.slice(1)).value)||0);save();renderNutrition();alert('Targets saved.')}
+function saveIntake(){db.intake[todayKey()]={};['calories','protein','carbs','fat'].forEach(k=>db.intake[todayKey()][k]=Number(document.getElementById('intake'+k[0].toUpperCase()+k.slice(1)).value)||0);save();renderNutrition();renderHome();alert('Today’s intake saved.')}
+function renderNutrition(){let t=db.targets,a=db.intake[todayKey()]||{};['calories','protein','carbs','fat'].forEach(k=>{document.getElementById('target'+k[0].toUpperCase()+k.slice(1)).value=t[k];document.getElementById('intake'+k[0].toUpperCase()+k.slice(1)).value=a[k]??''});let names={calories:'Calories',protein:'Protein',carbs:'Carbs',fat:'Fat'};document.getElementById('macroBars').innerHTML=Object.keys(t).map(k=>`<div class="macro"><div class="row"><span>${names[k]}</span><b>${a[k]||0} / ${t[k]} ${k==='calories'?'kcal':'g'}</b></div><div class="progress"><i style="width:${Math.min(100,(a[k]||0)/(t[k]||1)*100)}%"></i></div></div>`).join('')}
+function renderHome(){let a=db.intake[todayKey()]||{},t=db.targets;document.getElementById('homeCal').textContent=(a.calories||0).toLocaleString();document.getElementById('homeProtein').textContent=(a.protein||0)+'g';document.getElementById('homeCalTarget').textContent='of '+t.calories.toLocaleString()+' kcal';document.getElementById('homeProteinTarget').textContent='of '+t.protein+'g';document.getElementById('homeMacros').innerHTML=['protein','carbs','fat'].map(k=>`<div class="macro"><div class="row"><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${a[k]||0} / ${t[k]}g</b></div><div class="progress"><i style="width:${Math.min(100,(a[k]||0)/(t[k]||1)*100)}%"></i></div></div>`).join('');let last=db.logs[db.logs.length-1];document.getElementById('homeHistory').textContent=last?`${last.exercise}: ${last.weight}kg × ${last.reps} (${last.date})`:'Your completed sets will appear here.';document.getElementById('homeWorkout').textContent=workout;document.getElementById('homeWorkoutDesc').textContent=plans[workout].desc}
+function saveSettings(){db.settings.compound=Number(document.getElementById('restCompound').value)||120;db.settings.isolation=Number(document.getElementById('restIsolation').value)||75;db.settings.group=Number(document.getElementById('restGroup').value)||90;save();alert('Rest settings saved.')}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='liftlog-data.json';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});document.getElementById('restCompound').value=db.settings.compound;document.getElementById('restIsolation').value=db.settings.isolation;document.getElementById('restGroup').value=db.settings.group;renderHome();renderWorkout();updateTimer();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.error));
+}
+</script>
+</body></html>
